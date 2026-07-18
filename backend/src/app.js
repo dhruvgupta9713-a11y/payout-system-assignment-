@@ -9,7 +9,7 @@ const app = express();
 // --- Middleware ---
 app.use(
   cors({
-    origin: config.frontendUrl,
+    origin: (origin, callback) => callback(null, true), // Dynamically allow any origin (fixes Vercel CORS issues)
     credentials: true,
   })
 );
