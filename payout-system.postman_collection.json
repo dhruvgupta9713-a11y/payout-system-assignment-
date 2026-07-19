@@ -1,0 +1,278 @@
+{
+  "info": {
+    "name": "Payout Management System",
+    "description": "API collection for the User Payout Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api/v1"
+    },
+    {
+      "key": "userId",
+      "value": "REPLACE_WITH_USER_ID"
+    },
+    {
+      "key": "saleId",
+      "value": "REPLACE_WITH_SALE_ID"
+    },
+    {
+      "key": "withdrawalId",
+      "value": "REPLACE_WITH_WITHDRAWAL_ID"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users"
+          }
+        },
+        {
+          "name": "Get User Balance",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users/{{userId}}/balance"
+          }
+        },
+        {
+          "name": "Get User Ledger",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}/ledger?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}", "ledger"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sales",
+      "item": [
+        {
+          "name": "Create Sale",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sales",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"brand\": \"Amazon\",\n  \"earnings\": 3000\n}"
+            }
+          }
+        },
+        {
+          "name": "List Sales",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sales"
+          }
+        },
+        {
+          "name": "List Sales (by user)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sales?userId={{userId}}"
+          }
+        },
+        {
+          "name": "List Sales (by status)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sales?status=pending"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Advance Payout",
+      "item": [
+        {
+          "name": "Run Advance Payout Job",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/payouts/advance/run"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reconciliation",
+      "item": [
+        {
+          "name": "Reconcile Sale (Approve)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sales/{{saleId}}/reconcile",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reconcile Sale (Reject)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sales/{{saleId}}/reconcile",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"rejected\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Withdrawals",
+      "item": [
+        {
+          "name": "Request Withdrawal",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/withdrawals",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"amount\": 10000\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhooks",
+      "item": [
+        {
+          "name": "Payout Completed",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/webhooks/payout-status",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"withdrawalId\": \"{{withdrawalId}}\",\n  \"status\": \"completed\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Payout Failed (Recovery)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/webhooks/payout-status",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"withdrawalId\": \"{{withdrawalId}}\",\n  \"status\": \"failed\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Payout Cancelled (Recovery)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/webhooks/payout-status",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"withdrawalId\": \"{{withdrawalId}}\",\n  \"status\": \"cancelled\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Edge Cases",
+      "item": [
+        {
+          "name": "Double Advance (Idempotent)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/payouts/advance/run"
+          }
+        },
+        {
+          "name": "Re-Reconcile (409 Expected)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sales/{{saleId}}/reconcile",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"rejected\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Withdrawal Within 24hrs (429 Expected)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/withdrawals",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"amount\": 5000\n}"
+            }
+          }
+        },
+        {
+          "name": "Overdraft Withdrawal (400 Expected)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/withdrawals",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"amount\": 99999999\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

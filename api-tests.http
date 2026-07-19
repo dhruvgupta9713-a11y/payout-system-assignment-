@@ -1,0 +1,170 @@
+### User Payout Management System — API Tests
+### Base URL: http://localhost:5000/api/v1
+
+### ===== Health Check =====
+
+GET http://localhost:5000/api/v1/health
+
+###
+
+### ===== Users =====
+
+### List all users
+GET http://localhost:5000/api/v1/users
+
+###
+
+### Get user balance (replace :userId with actual ID)
+GET http://localhost:5000/api/v1/users/{{userId}}/balance
+
+###
+
+### Get user ledger
+GET http://localhost:5000/api/v1/users/{{userId}}/ledger?page=1&limit=20
+
+###
+
+### ===== Sales =====
+
+### Create a sale (earnings in PAISE, e.g. 3000 = ₹30)
+POST http://localhost:5000/api/v1/sales
+Content-Type: application/json
+
+{
+  "userId": "{{userId}}",
+  "brand": "Amazon",
+  "earnings": 3000
+}
+
+###
+
+### List all sales
+GET http://localhost:5000/api/v1/sales
+
+###
+
+### List sales by user
+GET http://localhost:5000/api/v1/sales?userId={{userId}}
+
+###
+
+### List sales by status
+GET http://localhost:5000/api/v1/sales?status=pending
+
+###
+
+### ===== Advance Payout =====
+
+### Manually trigger advance payout job
+POST http://localhost:5000/api/v1/payouts/advance/run
+Content-Type: application/json
+
+###
+
+### ===== Reconciliation =====
+
+### Reconcile sale as APPROVED (replace :saleId)
+POST http://localhost:5000/api/v1/sales/{{saleId}}/reconcile
+Content-Type: application/json
+
+{
+  "status": "approved"
+}
+
+###
+
+### Reconcile sale as REJECTED (replace :saleId)
+POST http://localhost:5000/api/v1/sales/{{saleId}}/reconcile
+Content-Type: application/json
+
+{
+  "status": "rejected"
+}
+
+###
+
+### ===== Withdrawals =====
+
+### Request a withdrawal (amount in PAISE)
+POST http://localhost:5000/api/v1/withdrawals
+Content-Type: application/json
+
+{
+  "userId": "{{userId}}",
+  "amount": 10000
+}
+
+###
+
+### ===== Webhooks (Simulated Gateway) =====
+
+### Mark payout as COMPLETED
+POST http://localhost:5000/api/v1/webhooks/payout-status
+Content-Type: application/json
+
+{
+  "withdrawalId": "{{withdrawalId}}",
+  "status": "completed"
+}
+
+###
+
+### Mark payout as FAILED (triggers recovery)
+POST http://localhost:5000/api/v1/webhooks/payout-status
+Content-Type: application/json
+
+{
+  "withdrawalId": "{{withdrawalId}}",
+  "status": "failed"
+}
+
+###
+
+### Mark payout as CANCELLED (triggers recovery)
+POST http://localhost:5000/api/v1/webhooks/payout-status
+Content-Type: application/json
+
+{
+  "withdrawalId": "{{withdrawalId}}",
+  "status": "cancelled"
+}
+
+###
+
+### ===== Edge Case Tests =====
+
+### Double advance payout (should be idempotent — run twice)
+POST http://localhost:5000/api/v1/payouts/advance/run
+Content-Type: application/json
+
+###
+
+### Re-reconcile already reconciled sale (should get 409)
+POST http://localhost:5000/api/v1/sales/{{saleId}}/reconcile
+Content-Type: application/json
+
+{
+  "status": "rejected"
+}
+
+###
+
+### Withdrawal within 24hrs (should get 429)
+POST http://localhost:5000/api/v1/withdrawals
+Content-Type: application/json
+
+{
+  "userId": "{{userId}}",
+  "amount": 5000
+}
+
+###
+
+### Withdrawal exceeding balance (should get 400)
+POST http://localhost:5000/api/v1/withdrawals
+Content-Type: application/json
+
+{
+  "userId": "{{userId}}",
+  "amount": 99999999
+}
